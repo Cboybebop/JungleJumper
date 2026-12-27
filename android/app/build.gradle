@@ -1,0 +1,49 @@
+plugins {
+    id 'com.android.application'
+}
+
+def webBuild = rootProject.file('../dist')
+
+android {
+    namespace = 'com.cboybebop.junglejumper'
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = 'com.cboybebop.junglejumper'
+        minSdk = 26
+        // 34 keeps the simple full-screen behaviour. Later targets change it.
+        targetSdk = 34
+        versionCode = 1
+        versionName = '1.0'
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    // Package the Vite output directly, so there is no second copy to keep in step.
+    sourceSets {
+        main.assets.srcDirs = [webBuild]
+    }
+
+    lint {
+        // Play Store rules do not apply to a local test build.
+        disable += ['ExpiredTargetSdkVersion', 'OldTargetApi']
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.14.0'
+}
+
+// Without this check, a missing web build would give an APK that opens to an error page.
+def checkWebBuild = tasks.register('checkWebBuild') {
+    def page = new File(webBuild, 'index.html')
+    doLast {
+        if (!page.exists()) {
+            throw new GradleException('No web build found. Run "npm run build" in the project root first.')
+        }
+    }
+}
+tasks.named('preBuild') { dependsOn checkWebBuild }

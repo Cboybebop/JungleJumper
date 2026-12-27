@@ -79,6 +79,41 @@ From the Settings screen you can:
 - Reset key bindings
 - Toggle mobile touch overlay (`Touch Overlay` ON/OFF)
 
+## Android APK
+
+The `android/` folder wraps the web build in a small full-screen app for local testing.
+It works offline.
+
+```text
+src/ --npm run build--> dist/ --gradlew assembleDebug--> app-debug.apk
+```
+
+You need JDK 17 or newer and the Android SDK. Android Studio includes both.
+If Gradle can't find the SDK, set `ANDROID_HOME` to its folder.
+
+```bash
+npm install
+npm run build
+cd android
+./gradlew assembleDebug
+```
+
+On Windows, run `gradlew assembleDebug` for the last step.
+The APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+To install it, copy the file to your phone and open it. Android will ask you to allow
+installs from that app. With USB debugging turned on, you can use
+`adb install -r app-debug.apk` instead.
+
+| Touch control | Action |
+| --- | --- |
+| Left and right arrows | Move |
+| Up arrow | Jump, then tap again in the air to double jump |
+| Pause button | Pause and change the button size |
+| Android back | Pause, resume, or go back a menu |
+
+Run `npm run build` again after every game change. Gradle packages whatever is in `dist/`.
+
 ## Build Output
 
 Production files are emitted to `dist/`.
